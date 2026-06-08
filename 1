@@ -1,0 +1,589 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Final Grade Calculator</title>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Mono:wght@400;500&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --ink:    #1a1a2e;
+      --paper:  #f5f0e8;
+      --cream:  #ede7d9;
+      --accent: #c0392b;
+      --gold:   #b8860b;
+      --green:  #2e7d32;
+      --muted:  #6b6459;
+      --border: #c8bfb0;
+      --card:   #fdfaf5;
+      --shadow: rgba(26,26,46,0.10);
+    }
+
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background: var(--paper);
+      color: var(--ink);
+      min-height: 100vh;
+      padding: 40px 20px 60px;
+      background-image:
+        repeating-linear-gradient(
+          0deg,
+          transparent,
+          transparent 27px,
+          rgba(180,165,140,0.18) 27px,
+          rgba(180,165,140,0.18) 28px
+        );
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 40px;
+    }
+
+    header .label {
+      font-family: 'DM Mono', monospace;
+      font-size: 11px;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 8px;
+    }
+
+    header h1 {
+      font-family: 'DM Serif Display', serif;
+      font-size: clamp(2rem, 5vw, 3rem);
+      line-height: 1.1;
+      color: var(--ink);
+    }
+
+    header h1 em {
+      color: var(--accent);
+      font-style: italic;
+    }
+
+    .container {
+      max-width: 680px;
+      margin: 0 auto;
+    }
+
+    /* ── Student name ── */
+    .name-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      background: var(--card);
+      border: 1.5px solid var(--border);
+      border-radius: 6px;
+      padding: 14px 20px;
+      margin-bottom: 28px;
+      box-shadow: 0 2px 8px var(--shadow);
+    }
+
+    .name-row label {
+      font-family: 'DM Mono', monospace;
+      font-size: 12px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--muted);
+      white-space: nowrap;
+    }
+
+    .name-row input {
+      flex: 1;
+      border: none;
+      background: transparent;
+      font-family: 'DM Serif Display', serif;
+      font-size: 1.15rem;
+      color: var(--ink);
+      outline: none;
+      border-bottom: 1.5px solid var(--border);
+      padding-bottom: 2px;
+    }
+
+    .name-row input::placeholder { color: var(--border); }
+
+    /* ── Section cards ── */
+    .section-title {
+      font-family: 'DM Mono', monospace;
+      font-size: 10.5px;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 10px;
+      padding-left: 4px;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1.5px solid var(--border);
+      border-radius: 6px;
+      padding: 20px 24px;
+      margin-bottom: 16px;
+      box-shadow: 0 2px 8px var(--shadow);
+    }
+
+    /* ── Quarter grid ── */
+    .quarters-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px 24px;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .field label {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+    }
+
+    .field label .name {
+      font-weight: 600;
+      font-size: 0.9rem;
+    }
+
+    .field label .weight {
+      font-family: 'DM Mono', monospace;
+      font-size: 10px;
+      color: var(--muted);
+      letter-spacing: 0.05em;
+    }
+
+    .input-wrap {
+      display: flex;
+      align-items: center;
+      border: 1.5px solid var(--border);
+      border-radius: 4px;
+      overflow: hidden;
+      transition: border-color 0.2s;
+    }
+
+    .input-wrap:focus-within {
+      border-color: var(--ink);
+    }
+
+    .input-wrap input {
+      flex: 1;
+      border: none;
+      background: transparent;
+      font-family: 'DM Mono', monospace;
+      font-size: 1.05rem;
+      font-weight: 500;
+      color: var(--ink);
+      padding: 9px 12px;
+      outline: none;
+      width: 0; /* flex stretches it */
+    }
+
+    .input-wrap .denom {
+      padding: 9px 12px 9px 0;
+      font-family: 'DM Mono', monospace;
+      font-size: 0.85rem;
+      color: var(--muted);
+      user-select: none;
+    }
+
+    .earned-badge {
+      font-family: 'DM Mono', monospace;
+      font-size: 10px;
+      color: var(--muted);
+      text-align: right;
+      min-height: 14px;
+      transition: color 0.2s;
+    }
+
+    /* ── Exams row ── */
+    .exams-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px 24px;
+    }
+
+    /* ── Result ── */
+    .result-card {
+      background: var(--ink);
+      border-radius: 6px;
+      padding: 28px 28px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      box-shadow: 0 4px 20px rgba(26,26,46,0.25);
+      margin-top: 8px;
+    }
+
+    .result-breakdown {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .breakdown-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-family: 'DM Mono', monospace;
+      font-size: 11px;
+      color: rgba(255,255,255,0.45);
+      border-bottom: 1px dashed rgba(255,255,255,0.1);
+      padding-bottom: 5px;
+    }
+
+    .breakdown-row:last-child { border-bottom: none; }
+
+    .breakdown-row .bval {
+      color: rgba(255,255,255,0.7);
+    }
+
+    .result-main {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+    }
+
+    .result-main .label-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .result-main .rlabel {
+      font-family: 'DM Mono', monospace;
+      font-size: 10px;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: rgba(255,255,255,0.4);
+    }
+
+    .result-main .grade-letter {
+      font-family: 'DM Serif Display', serif;
+      font-size: 3.5rem;
+      line-height: 1;
+      color: #fff;
+      transition: color 0.3s;
+    }
+
+    .result-main .grade-pct {
+      font-family: 'DM Mono', monospace;
+      font-size: 2.2rem;
+      font-weight: 500;
+      color: rgba(255,255,255,0.9);
+      text-align: right;
+    }
+
+    .result-main .grade-pts {
+      display: block;
+      font-family: 'DM Mono', monospace;
+      font-size: 11px;
+      color: rgba(255,255,255,0.4);
+      text-align: right;
+    }
+
+    .progress-bar-wrap {
+      background: rgba(255,255,255,0.1);
+      border-radius: 100px;
+      height: 6px;
+      overflow: hidden;
+    }
+
+    .progress-bar-fill {
+      height: 100%;
+      border-radius: 100px;
+      background: linear-gradient(90deg, #e8b86d, #e07b54);
+      width: 0%;
+      transition: width 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    /* ── Buttons ── */
+    .btn-row {
+      display: flex;
+      gap: 12px;
+      margin-top: 20px;
+    }
+
+    button {
+      cursor: pointer;
+      border: none;
+      border-radius: 4px;
+      font-family: 'DM Mono', monospace;
+      font-size: 12px;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      padding: 12px 24px;
+      transition: all 0.15s;
+    }
+
+    .btn-calc {
+      flex: 1;
+      background: var(--ink);
+      color: #fff;
+    }
+
+    .btn-calc:hover { background: #2d2d4e; transform: translateY(-1px); }
+    .btn-calc:active { transform: translateY(0); }
+
+    .btn-clear {
+      background: transparent;
+      color: var(--muted);
+      border: 1.5px solid var(--border);
+    }
+
+    .btn-clear:hover { border-color: var(--accent); color: var(--accent); }
+
+    /* ── Grade color coding ── */
+    .grade-A { color: #4caf7d !important; }
+    .grade-B { color: #7ec8e3 !important; }
+    .grade-C { color: #f9c74f !important; }
+    .grade-D { color: #f4845f !important; }
+    .grade-F { color: #e05c5c !important; }
+
+    /* ── Empty state ── */
+    .empty-state {
+      text-align: center;
+      padding: 28px 0 12px;
+      color: rgba(255,255,255,0.25);
+      font-family: 'DM Serif Display', serif;
+      font-style: italic;
+      font-size: 1rem;
+    }
+
+    @media (max-width: 480px) {
+      .quarters-grid, .exams-row { grid-template-columns: 1fr; }
+      .result-main .grade-letter { font-size: 2.8rem; }
+      .result-main .grade-pct { font-size: 1.8rem; }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>Final Grade <em>Calculator</em></h1>
+</header>
+
+<div class="container">
+
+  <!-- Quarter Grades -->
+  <p class="section-title">Quarter Grades &nbsp;·&nbsp; each worth 21.25 pts</p>
+  <div class="card">
+    <div class="quarters-grid">
+      <div class="field">
+        <label>
+          <span class="name">Quarter 1</span>
+          <span class="weight">/ 21.25 pts</span>
+        </label>
+        <div class="input-wrap">
+          <input type="number" id="q1" min="0" max="100" placeholder="0–100" oninput="liveEarned('q1',21.25)"/>
+          <span class="denom">%</span>
+        </div>
+        <div class="earned-badge" id="q1-earned"></div>
+      </div>
+
+      <div class="field">
+        <label>
+          <span class="name">Quarter 2</span>
+          <span class="weight">/ 21.25 pts</span>
+        </label>
+        <div class="input-wrap">
+          <input type="number" id="q2" min="0" max="100" placeholder="0–100" oninput="liveEarned('q2',21.25)"/>
+          <span class="denom">%</span>
+        </div>
+        <div class="earned-badge" id="q2-earned"></div>
+      </div>
+
+      <div class="field">
+        <label>
+          <span class="name">Quarter 3</span>
+          <span class="weight">/ 21.25 pts</span>
+        </label>
+        <div class="input-wrap">
+          <input type="number" id="q3" min="0" max="100" placeholder="0–100" oninput="liveEarned('q3',21.25)"/>
+          <span class="denom">%</span>
+        </div>
+        <div class="earned-badge" id="q3-earned"></div>
+      </div>
+
+      <div class="field">
+        <label>
+          <span class="name">Quarter 4</span>
+          <span class="weight">/ 21.25 pts</span>
+        </label>
+        <div class="input-wrap">
+          <input type="number" id="q4" min="0" max="100" placeholder="0–100" oninput="liveEarned('q4',21.25)"/>
+          <span class="denom">%</span>
+        </div>
+        <div class="earned-badge" id="q4-earned"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Exam Grades -->
+  <p class="section-title">Exam Grades</p>
+  <div class="card">
+    <div class="exams-row">
+      <div class="field">
+        <label>
+          <span class="name">Midterm Exam</span>
+          <span class="weight">/ 5 pts</span>
+        </label>
+        <div class="input-wrap">
+          <input type="number" id="midterm" min="0" max="100" placeholder="0–100" oninput="liveEarned('midterm',5)"/>
+          <span class="denom">%</span>
+        </div>
+        <div class="earned-badge" id="midterm-earned"></div>
+      </div>
+
+      <div class="field">
+        <label>
+          <span class="name">Final Exam</span>
+          <span class="weight">/ 10 pts</span>
+        </label>
+        <div class="input-wrap">
+          <input type="number" id="final" min="0" max="100" placeholder="0–100" oninput="liveEarned('final',10)"/>
+          <span class="denom">%</span>
+        </div>
+        <div class="earned-badge" id="final-earned"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Buttons -->
+  <div class="btn-row">
+    <button class="btn-calc" onclick="calculate()">Calculate Grade</button>
+    <button class="btn-clear" onclick="clearAll()">Clear</button>
+  </div>
+
+  <!-- Result -->
+  <div class="result-card" id="resultCard">
+    <div class="empty-state" id="emptyState">Enter grades above and click Calculate</div>
+
+    <div id="resultContent" style="display:none; flex-direction:column; gap:16px;">
+      <div class="result-breakdown" id="breakdown"></div>
+      <div style="border-top:1px solid rgba(255,255,255,0.12); padding-top:16px;">
+        <div class="result-main">
+          <div class="label-stack">
+            <span class="rlabel">Final Grade</span>
+            <span class="grade-letter" id="gradeLetter">—</span>
+          </div>
+          <div>
+            <div class="grade-pct" id="gradePct">—</div>
+            <span class="grade-pts" id="gradePts"></span>
+          </div>
+        </div>
+      </div>
+      <div class="progress-bar-wrap">
+        <div class="progress-bar-fill" id="progressFill"></div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+  const WEIGHTS = { q1:21.25, q2:21.25, q3:21.25, q4:21.25, midterm:5, final:10 };
+  const TOTAL_PTS = 100;
+
+  function liveEarned(id, weight) {
+    const val = parseFloat(document.getElementById(id).value);
+    const badge = document.getElementById(id + '-earned');
+    if (!isNaN(val) && val >= 0 && val <= 100) {
+      const earned = (val / 100) * weight;
+      badge.textContent = `→ ${earned.toFixed(2)} pts earned`;
+      badge.style.color = '#8a7e70';
+    } else {
+      badge.textContent = '';
+    }
+  }
+
+  function letterGrade(pct) {
+    const r = Math.round(pct); // round to nearest whole number first
+    if (r >= 93) return { letter: 'A',  cls: 'grade-A' };
+    if (r >= 90) return { letter: 'A−', cls: 'grade-A' };
+    if (r >= 87) return { letter: 'B+', cls: 'grade-B' };
+    if (r >= 83) return { letter: 'B',  cls: 'grade-B' };
+    if (r >= 80) return { letter: 'B−', cls: 'grade-B' };
+    if (r >= 77) return { letter: 'C+', cls: 'grade-C' };
+    if (r >= 73) return { letter: 'C',  cls: 'grade-C' };
+    if (r >= 69) return { letter: 'C−', cls: 'grade-C' }; // 69.45 → rounds to 69 → C−
+    if (r >= 67) return { letter: 'D+', cls: 'grade-D' };
+    if (r >= 63) return { letter: 'D',  cls: 'grade-D' };
+    if (r >= 60) return { letter: 'D−', cls: 'grade-D' };
+    return { letter: 'F', cls: 'grade-F' };
+  }
+
+  function calculate() {
+    const ids = ['q1','q2','q3','q4','midterm','final'];
+    const labels = {
+      q1: 'Quarter 1', q2: 'Quarter 2', q3: 'Quarter 3', q4: 'Quarter 4',
+      midterm: 'Midterm', final: 'Final Exam'
+    };
+
+    let total = 0;
+    let missing = [];
+    let rows = '';
+
+    for (const id of ids) {
+      const raw = document.getElementById(id).value.trim();
+      if (raw === '') { missing.push(labels[id]); continue; }
+      const pct = parseFloat(raw);
+      if (isNaN(pct) || pct < 0 || pct > 100) { missing.push(labels[id] + ' (invalid)'); continue; }
+      const weight = WEIGHTS[id];
+      const earned = (pct / 100) * weight;
+      total += earned;
+      rows += `<div class="breakdown-row">
+        <span>${labels[id]}</span>
+        <span class="bval">${pct}% × ${weight} pts = ${earned.toFixed(3)} pts</span>
+      </div>`;
+    }
+
+    if (missing.length === ids.length) {
+      alert('Please enter at least one grade.');
+      return;
+    }
+
+    const possibleTotal = Object.entries(WEIGHTS)
+      .filter(([k]) => !missing.some(m => m.startsWith(labels[k] || '')))
+      .reduce((s, [k, w]) => s + w, 0);
+
+    // Compute percentage out of 100 (assuming all components filled)
+    const pct = (total / TOTAL_PTS) * 100;
+    const { letter, cls } = letterGrade(pct);
+
+    // Show result
+    document.getElementById('emptyState').style.display = 'none';
+    const rc = document.getElementById('resultContent');
+    rc.style.display = 'flex';
+
+    document.getElementById('breakdown').innerHTML = rows;
+
+    const gl = document.getElementById('gradeLetter');
+    gl.textContent = letter;
+    gl.className = 'grade-letter ' + cls;
+
+    document.getElementById('gradePct').textContent = pct.toFixed(2) + '%';
+    document.getElementById('gradePts').textContent = total.toFixed(3) + ' / ' + TOTAL_PTS + ' pts';
+    document.getElementById('progressFill').style.width = Math.min(pct, 100) + '%';
+  }
+
+  function clearAll() {
+    ['q1','q2','q3','q4','midterm','final'].forEach(id => {
+      document.getElementById(id).value = '';
+      document.getElementById(id + '-earned').textContent = '';
+    });
+    document.getElementById('emptyState').style.display = 'block';
+    document.getElementById('resultContent').style.display = 'none';
+    document.getElementById('progressFill').style.width = '0%';
+  }
+
+  // Allow Enter key to calculate
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Enter') calculate();
+  });
+</script>
+
+</body>
+</html>
